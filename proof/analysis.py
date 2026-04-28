@@ -37,28 +37,19 @@ class Cache:
         """
         Cache if a cache file exists.
         """
-        return os.path.exists(self._cache_path)
+        pass
 
     def get(self):
         """
         Get cached data from memory or disk.
         """
-        if self._data is None:
-            f = bz2.BZ2File(self._cache_path)
-            self._data = pickle.loads(f.read())
-            f.close()
-
-        return deepcopy(self._data)
+        pass
 
     def set(self, data):
         """
         Set cached data and write to disk.
         """
-        self._data = data
-
-        f = bz2.BZ2File(self._cache_path, 'w')
-        f.write(pickle.dumps(self._data))
-        f.close()
+        pass
 
 
 def never_cache(func):
@@ -104,32 +95,14 @@ class Analysis:
         """
         Generate a fingerprint for this analysis function.
         """
-        hasher = hashlib.md5()
-
-        history = '\n'.join([analysis._name for analysis in self._trace])
-
-        # In Python 3 function names can be non-ascii identifiers
-        history = history.encode('utf-8')
-
-        hasher.update(history)
-
-        source = inspect.getsource(self._func)
-
-        # In Python 3 inspect.getsource returns unicode data
-        source = source.encode('utf-8')
-
-        hasher.update(source)
-
-        return hasher.hexdigest()
+        pass
 
     def _cleanup_cache_files(self):
         """
         Deletes any cache files that exist in the cache directory which were
         not used when this analysis was last run.
         """
-        for path in glob(os.path.join(self._cache_dir, '*.cache')):
-            if path not in self._registered_cache_paths:
-                os.remove(path)
+        pass
 
     def then(self, child_func):
         """
@@ -140,15 +113,7 @@ class Analysis:
             `data` argument that is the state inherited from its ancestors
             analysis.
         """
-        analysis = Analysis(
-            child_func,
-            cache_dir=self._cache_dir,
-            _trace=self._trace
-        )
-
-        self._child_analyses.append(analysis)
-
-        return analysis
+        pass
 
     def run(self, refresh=False, _parent_cache=None):
         """
@@ -173,37 +138,4 @@ class Analysis:
         :parent _parent_cache: Data cache for the parent analysis. For internal
             usage only.
         """
-        if not os.path.exists(self._cache_dir):
-            os.makedirs(self._cache_dir)
-
-        do_not_cache = getattr(self._func, 'never_cache', False)
-
-        if refresh is True:
-            logger.info('Refreshing: %s' % self._name)
-        elif do_not_cache:
-            refresh = True
-
-            logger.info('Never cached: %s' % self._name)
-        elif not self._cache.check():
-            refresh = True
-
-            logger.info('Stale cache: %s' % self._name)
-
-        if refresh:
-            if _parent_cache:
-                local_data = _parent_cache.get()
-            else:
-                local_data = {}
-
-            self._func(local_data)
-
-            if not do_not_cache:
-                self._cache.set(local_data)
-        else:
-            logger.info('Deferring to cache: %s' % self._name)
-
-        for analysis in self._child_analyses:
-            analysis.run(refresh=refresh, _parent_cache=self._cache)
-
-        if self._trace[0] is self:
-            self._cleanup_cache_files()
+        pass
